@@ -15,26 +15,33 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=9">
 </head>
 <body class="auth-body">
 
 <div class="auth-wrapper">
-    <!-- Left Image Panel -->
-    <section class="auth-brand-panel">
-        <img src="{% static 'chat/auth-bg.jpg' %}?v=3" alt="" class="auth-hero-illustration">
-    </section>
+    <div class="auth-bg-blob auth-bg-blob-top" aria-hidden="true"></div>
+    <div class="auth-bg-blob auth-bg-blob-bottom" aria-hidden="true"></div>
+
+    {% include "chat/_auth_brand_panel.html" %}
 
     <!-- Right Form Card -->
     <section class="auth-form-panel">
         <div class="auth-card auth-card-wide">
-            <div class="auth-card-mobile-logo">
-                <span class="brand-icon brand-icon-sm">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                </span>
-                <span>LinkChat</span>
+            <div class="cc-card-logo" aria-hidden="true">
+                <svg viewBox="0 0 88 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ccCardGradReg" x1="0" y1="0" x2="88" y2="60" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#1e90ff"/>
+                            <stop offset="100%" stop-color="#0f4fd8"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 49C12.611 49 5 41.837 5 33c0-7.285 5.148-13.435 12.2-15.376C19.514 10.675 26.36 5.5 34.5 5.5c8.952 0 16.41 6.135 18.18 14.27C60.69 20.69 67 27.02 67 34.7 67 42.598 60.155 49 51.7 49H22Z" stroke="url(#ccCardGradReg)" stroke-width="5.2" stroke-linejoin="round"/>
+                    <path d="M26 32c0-6.075 5.82-11 13-11s13 4.925 13 11-5.82 11-13 11c-2.06 0-4.01-.41-5.74-1.13L26 44l1.65-5.15C26.6 36.82 26 34.48 26 32Z" fill="url(#ccCardGradReg)"/>
+                    <circle cx="33.5" cy="32" r="2.2" fill="#ffffff"/>
+                    <circle cx="39.2" cy="32" r="2.2" fill="#ffffff"/>
+                    <circle cx="44.9" cy="32" r="2.2" fill="#ffffff"/>
+                </svg>
             </div>
 
             <div class="auth-card-header">

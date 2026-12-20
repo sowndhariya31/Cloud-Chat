@@ -451,20 +451,28 @@ def forgot_account(request):
 
 def user_login(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        identifier = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        remember_me = request.POST.get('remember_me') == 'on'
+
+        auth_username = identifier
+        if '@' in identifier:
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
+                auth_username = matched_user.username
 
         user = authenticate(
             request,
-            username=username,
+            username=auth_username,
             password=password
         )
 
         if user is not None:
             login(request, user)
+            request.session.set_expiry(1209600 if remember_me else 0)
             return redirect('home')
 
-        messages.error(request, 'Invalid username or password')
+        messages.error(request, 'Invalid email/username or password')
 
     return render(request, 'chat/login.html')
 

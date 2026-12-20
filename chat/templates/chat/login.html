@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="#1660e8">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="LinkChat">
@@ -15,31 +15,37 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=8">
+    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=9">
 </head>
 <body class="auth-body">
 
 <div class="auth-wrapper">
-    <!-- Left Image Panel -->
-    <section class="auth-brand-panel">
-        <img src="{% static 'chat/auth-bg.jpg' %}?v=3" alt="" class="auth-hero-illustration">
-    </section>
+    <div class="auth-bg-blob auth-bg-blob-top" aria-hidden="true"></div>
+    <div class="auth-bg-blob auth-bg-blob-bottom" aria-hidden="true"></div>
 
-    <!-- Right Form Card -->
+    {% include "chat/_auth_brand_panel.html" %}
+
     <section class="auth-form-panel">
         <div class="auth-card">
-            <div class="auth-card-mobile-logo">
-                <span class="brand-icon brand-icon-sm">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                </span>
-                <span>LinkChat</span>
+            <div class="cc-card-logo" aria-hidden="true">
+                <svg viewBox="0 0 88 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ccCardGrad" x1="0" y1="0" x2="88" y2="60" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#1e90ff"/>
+                            <stop offset="100%" stop-color="#0f4fd8"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 49C12.611 49 5 41.837 5 33c0-7.285 5.148-13.435 12.2-15.376C19.514 10.675 26.36 5.5 34.5 5.5c8.952 0 16.41 6.135 18.18 14.27C60.69 20.69 67 27.02 67 34.7 67 42.598 60.155 49 51.7 49H22Z" stroke="url(#ccCardGrad)" stroke-width="5.2" stroke-linejoin="round"/>
+                    <path d="M26 32c0-6.075 5.82-11 13-11s13 4.925 13 11-5.82 11-13 11c-2.06 0-4.01-.41-5.74-1.13L26 44l1.65-5.15C26.6 36.82 26 34.48 26 32Z" fill="url(#ccCardGrad)"/>
+                    <circle cx="33.5" cy="32" r="2.2" fill="#ffffff"/>
+                    <circle cx="39.2" cy="32" r="2.2" fill="#ffffff"/>
+                    <circle cx="44.9" cy="32" r="2.2" fill="#ffffff"/>
+                </svg>
             </div>
 
             <div class="auth-card-header">
-                <h2>Welcome back</h2>
-                <p>Sign in to continue to your LinkChat workspace.</p>
+                <h2>Welcome Back</h2>
+                <p>Sign in to continue to LinkChat</p>
             </div>
 
             {% if messages %}
@@ -52,7 +58,7 @@
 
             {% if form and form.errors %}
                 <div class="auth-alert auth-alert-error">
-                    Invalid username or password. Please try again.
+                    Invalid email/username or password. Please try again.
                 </div>
             {% endif %}
 
@@ -60,17 +66,16 @@
                 {% csrf_token %}
 
                 <div class="auth-field">
-                    <label for="id_username">Username</label>
+                    <label for="id_username" class="sr-only-label">Email Address or Username</label>
                     <div class="auth-input-wrap">
-                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
                         </svg>
                         <input
                             type="text"
                             id="id_username"
                             name="username"
-                            placeholder="Enter your username"
+                            placeholder="Email Address or Username"
                             autocomplete="username"
                             required
                             autofocus
@@ -79,41 +84,53 @@
                 </div>
 
                 <div class="auth-field">
-                    <div class="auth-label-row">
-                        <label for="id_password">Password</label>
-                        <a href="{% url 'forgot_account' %}" class="auth-forgot-link">Forgot email / password?</a>
-                    </div>
+                    <label for="id_password" class="sr-only-label">Password</label>
                     <div class="auth-input-wrap">
-                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
                         </svg>
                         <input
                             type="password"
                             id="id_password"
                             name="password"
-                            placeholder="Enter your password"
+                            placeholder="Password"
                             autocomplete="current-password"
                             required
                         >
-                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password', this)" aria-label="Show or hide password">
-                            Show
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password', this)" aria-label="Show or hide password" title="Show or hide password">
+                            <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
                         </button>
                     </div>
                 </div>
 
+                <div class="cc-options-row">
+                    <label class="cc-remember-label">
+                        <input type="checkbox" name="remember_me" id="id_remember_me" checked>
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="{% url 'forgot_account' %}" class="auth-forgot-link">Forgot Password?</a>
+                </div>
+
                 <button type="submit" class="auth-submit-btn">
-                    <span>Sign In</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
                     </svg>
+                    <span>Login</span>
                 </button>
             </form>
 
             <div class="auth-footer">
-                <span>New to LinkChat?</span>
-                <a href="{% url 'register' %}">Create an account</a>
+                <span>Don't have an account?</span>
+                <a href="{% url 'register' %}">Sign Up</a>
             </div>
         </div>
     </section>
@@ -123,12 +140,13 @@
 function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
-    if (input.type === "password") {
-        input.type = "text";
-        btn.textContent = "Hide";
-    } else {
-        input.type = "password";
-        btn.textContent = "Show";
+    const openIcon = btn.querySelector('.eye-open');
+    const closedIcon = btn.querySelector('.eye-closed');
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    if (openIcon && closedIcon) {
+        openIcon.style.display = isHidden ? "none" : "block";
+        closedIcon.style.display = isHidden ? "block" : "none";
     }
 }
 </script>
