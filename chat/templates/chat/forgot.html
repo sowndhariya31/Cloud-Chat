@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LinkChat">
+    <title>LinkChat — Recover Account</title>
+    {% load static %}
+    <link rel="manifest" href="{% static 'chat/manifest.json' %}?v=1">
+    <link rel="icon" type="image/svg+xml" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="apple-touch-icon" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=8">
+</head>
+<body class="auth-body">
+
+<div class="auth-wrapper">
+    <!-- Left Image Panel -->
+    <section class="auth-brand-panel">
+        <img src="{% static 'chat/auth-bg.jpg' %}?v=3" alt="" class="auth-hero-illustration">
+    </section>
+
+    <!-- Right Recovery Card -->
+    <section class="auth-form-panel">
+        <div class="auth-card auth-card-wide">
+            <div class="auth-card-mobile-logo">
+                <span class="brand-icon brand-icon-sm">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </span>
+                <span>LinkChat</span>
+            </div>
+
+            <div class="auth-card-header">
+                <h2>Recover your account</h2>
+                <p class="auth-hint-text">Verify your registered email or mobile number with OTP to find your username/email and reset your password.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="auth-alert {% if message.tags == 'error' %}auth-alert-error{% else %}auth-alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Step 1 & 2: Channel Tab + Send & Verify OTP -->
+            <div id="otpStepBox" {% if verified_token %}style="display: none;"{% endif %}>
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab active" id="tabEmail" onclick="switchChannel('email')">Email</button>
+                    <button type="button" class="auth-tab" id="tabPhone" onclick="switchChannel('phone')">Mobile Phone</button>
+                </div>
+
+                <div class="auth-field">
+                    <label for="forgotTarget" id="forgotTargetLabel">Registered Email Address</label>
+                    <div class="auth-input-wrap has-inline-action">
+                        <input
+                            type="email"
+                            id="forgotTarget"
+                            placeholder="you@example.com"
+                            style="padding-left: 14px;"
+                            autofocus
+                        >
+                        <button type="button" class="otp-inline-btn" id="forgotSendBtn" onclick="sendForgotOtp()">Send OTP</button>
+                    </div>
+                </div>
+
+                <div class="otp-verify-row" id="forgotOtpRow" style="display: none; margin-top: 12px;">
+                    <input type="text" id="forgotOtpCode" class="otp-code-input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP">
+                    <button type="button" class="otp-verify-btn" id="forgotVerifyBtn" onclick="verifyForgotOtp()">Verify OTP</button>
+                </div>
+
+                <div class="otp-status-msg" id="forgotMsg" style="margin-top: 8px;"></div>
+            </div>
+
+            <!-- Step 3: Show Recovered Details + Reset Password -->
+            <form method="POST" class="auth-form" id="resetStepForm" {% if not verified_token %}style="display: none;"{% endif %}>
+                {% csrf_token %}
+                <input type="hidden" name="channel" id="verifiedChannel" value="{{ verified_channel|default:'email' }}">
+                <input type="hidden" name="target" id="verifiedTarget" value="{{ verified_target|default:'' }}">
+                <input type="hidden" name="otp_token" id="verifiedToken" value="{{ verified_token|default:'' }}">
+
+                <div class="forgot-account-box">
+                    <div class="forgot-account-title">✓ Account Verified</div>
+                    <div><strong>Username:</strong> <span id="recUsername">{{ username|default:'' }}</span></div>
+                    <div id="recEmailRow" {% if not email_masked %}style="display: none;"{% endif %}><strong>Email:</strong> <span id="recEmail">{{ email_masked|default:'' }}</span></div>
+                    <div id="recPhoneRow" {% if not phone_masked %}style="display: none;"{% endif %}><strong>Phone:</strong> <span id="recPhone">{{ phone_masked|default:'' }}</span></div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="new_password">New Password</label>
+                    <div class="auth-input-wrap">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="new_password"
+                            placeholder="Enter new password (min 6 chars)"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('new_password', this)">Show</button>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <div class="auth-input-wrap">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter new password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    <span>Reset Password</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Remembered your login?</span>
+                <a href="{% url 'login' %}">Back to Sign in</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+const SEND_OTP_URL = "{% url 'api_send_otp' %}";
+const VERIFY_OTP_URL = "{% url 'api_verify_otp' %}";
+const CSRF_TOKEN = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+let currentChannel = 'email';
+let cooldownTimer = null;
+
+function switchChannel(ch) {
+    currentChannel = ch;
+    document.getElementById('tabEmail').classList.toggle('active', ch === 'email');
+    document.getElementById('tabPhone').classList.toggle('active', ch === 'phone');
+    const input = document.getElementById('forgotTarget');
+    const label = document.getElementById('forgotTargetLabel');
+    if (ch === 'email') {
+        label.textContent = 'Registered Email Address';
+        input.type = 'email';
+        input.placeholder = 'you@example.com';
+    } else {
+        label.textContent = 'Registered Mobile Phone Number';
+        input.type = 'tel';
+        input.placeholder = '10-digit number or +91...';
+    }
+    input.value = '';
+    document.getElementById('forgotOtpRow').style.display = 'none';
+    document.getElementById('forgotOtpCode').value = '';
+    setForgotMsg('', '');
+    input.focus();
+}
+
+function setForgotMsg(text, kind) {
+    const el = document.getElementById('forgotMsg');
+    el.textContent = text || '';
+    el.className = 'otp-status-msg' + (kind ? ` otp-msg-${kind}` : '');
+}
+
+function startForgotCooldown(seconds) {
+    const btn = document.getElementById('forgotSendBtn');
+    if (cooldownTimer) clearInterval(cooldownTimer);
+    let remaining = seconds;
+    btn.disabled = true;
+    btn.textContent = `Resend (${remaining}s)`;
+    cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            clearInterval(cooldownTimer);
+            cooldownTimer = null;
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+        } else {
+            btn.textContent = `Resend (${remaining}s)`;
+        }
+    }, 1000);
+}
+
+async function sendForgotOtp() {
+    const input = document.getElementById('forgotTarget');
+    const btn = document.getElementById('forgotSendBtn');
+    const target = input.value.trim();
+
+    if (!target) {
+        setForgotMsg(`Please enter your registered ${currentChannel === 'email' ? 'email address' : 'mobile phone number'}.`, 'error');
+        input.focus();
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    setForgotMsg('', '');
+
+    try {
+        const resp = await fetch(SEND_OTP_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN,
+            },
+            body: JSON.stringify({ purpose: 'forgot', channel: currentChannel, target }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+            setForgotMsg(data.error || 'Could not send OTP.', 'error');
+            if (data.cooldown) {
+                startForgotCooldown(data.cooldown);
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'Send OTP';
+            }
+            return;
+        }
+        input.value = data.target || target;
+        document.getElementById('forgotOtpRow').style.display = 'flex';
+        document.getElementById('forgotOtpCode').value = '';
+        document.getElementById('forgotOtpCode').focus();
+        setForgotMsg(data.message || 'OTP sent!', 'success');
+        startForgotCooldown(data.cooldown || 60);
+    } catch (err) {
+        setForgotMsg('Network error while sending OTP.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Send OTP';
+    }
+}
+
+async function verifyForgotOtp() {
+    const target = document.getElementById('forgotTarget').value.trim();
+    const code = document.getElementById('forgotOtpCode').value.trim();
+    const btn = document.getElementById('forgotVerifyBtn');
+
+    if (!/^\d{6}$/.test(code)) {
+        setForgotMsg('Please enter the 6-digit OTP code.', 'error');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+
+    try {
+        const resp = await fetch(VERIFY_OTP_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN,
+            },
+            body: JSON.stringify({ purpose: 'forgot', channel: currentChannel, target, code }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+            setForgotMsg(data.error || 'Invalid OTP.', 'error');
+            return;
+        }
+
+        document.getElementById('verifiedChannel').value = currentChannel;
+        document.getElementById('verifiedTarget').value = data.target || target;
+        document.getElementById('verifiedToken').value = data.token;
+        document.getElementById('recUsername').textContent = data.username || '';
+
+        if (data.email_masked) {
+            document.getElementById('recEmail').textContent = data.email_masked;
+            document.getElementById('recEmailRow').style.display = 'block';
+        }
+        if (data.phone_masked) {
+            document.getElementById('recPhone').textContent = data.phone_masked;
+            document.getElementById('recPhoneRow').style.display = 'block';
+        }
+
+        document.getElementById('otpStepBox').style.display = 'none';
+        document.getElementById('resetStepForm').style.display = 'flex';
+        document.getElementById('new_password').focus();
+    } catch (err) {
+        setForgotMsg('Network error while verifying OTP.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify OTP';
+    }
+}
+
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+    }
+}
+</script>
+
+</body>
+</html>

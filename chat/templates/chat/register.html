@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LinkChat">
+    <title>LinkChat — Create Account</title>
+    {% load static %}
+    <link rel="manifest" href="{% static 'chat/manifest.json' %}?v=1">
+    <link rel="icon" type="image/svg+xml" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="apple-touch-icon" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=8">
+</head>
+<body class="auth-body">
+
+<div class="auth-wrapper">
+    <!-- Left Image Panel -->
+    <section class="auth-brand-panel">
+        <img src="{% static 'chat/auth-bg.jpg' %}?v=3" alt="" class="auth-hero-illustration">
+    </section>
+
+    <!-- Right Form Card -->
+    <section class="auth-form-panel">
+        <div class="auth-card auth-card-wide">
+            <div class="auth-card-mobile-logo">
+                <span class="brand-icon brand-icon-sm">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </span>
+                <span>LinkChat</span>
+            </div>
+
+            <div class="auth-card-header">
+                <h2>Create your account</h2>
+                <p class="auth-hint-text">Choose any one — verify with Email <strong>or</strong> Mobile Number.</p>
+            </div>
+
+            <div id="clientAlert" class="auth-alert auth-alert-error" style="display: none;"></div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="auth-alert {% if message.tags == 'error' %}auth-alert-error{% else %}auth-alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" class="auth-form" id="registerForm" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="contact_method" id="contact_method" value="{{ contact_method|default:'email' }}">
+                <input type="hidden" name="email_otp_token" id="email_otp_token" value="{{ email_otp_token|default:'' }}">
+                <input type="hidden" name="phone_otp_token" id="phone_otp_token" value="{{ phone_otp_token|default:'' }}">
+
+                <div class="auth-field">
+                    <label for="id_username">Username</label>
+                    <div class="auth-input-wrap">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <input
+                            type="text"
+                            id="id_username"
+                            name="username"
+                            value="{{ username|default:'' }}"
+                            placeholder="Choose a unique username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+                </div>
+
+                <!-- Choose ANY ONE: Email OR Mobile -->
+                <div class="auth-tabs" role="tablist" style="margin-bottom: 0;">
+                    <button type="button" class="auth-tab {% if contact_method != 'phone' %}active{% endif %}" id="regTabEmail" onclick="switchContactMethod('email')">Email Address</button>
+                    <button type="button" class="auth-tab {% if contact_method == 'phone' %}active{% endif %}" id="regTabPhone" onclick="switchContactMethod('phone')">Mobile Number</button>
+                </div>
+
+                <!-- Email Field + Real-time OTP -->
+                <div class="auth-field" id="emailFieldGroup" {% if contact_method == 'phone' %}style="display: none;"{% endif %}>
+                    <div class="auth-label-row">
+                        <label for="id_email">Email Address</label>
+                        <span class="otp-verified-badge" id="emailVerifiedBadge" {% if not email_verified %}style="display: none;"{% endif %}>✓ Verified</span>
+                    </div>
+                    <div class="auth-input-wrap has-inline-action">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                        <input
+                            type="email"
+                            id="id_email"
+                            name="email"
+                            value="{{ email|default:'' }}"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                        >
+                        <button type="button" class="otp-inline-btn" id="sendEmailOtpBtn" onclick="sendOtp('email')">Send OTP</button>
+                    </div>
+                    <div class="otp-verify-row" id="emailOtpRow" style="display: none;">
+                        <input type="text" id="emailOtpCode" class="otp-code-input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP">
+                        <button type="button" class="otp-verify-btn" id="verifyEmailOtpBtn" onclick="verifyOtp('email')">Verify</button>
+                    </div>
+                    <div class="otp-status-msg" id="emailOtpMsg"></div>
+                </div>
+
+                <!-- Mobile Phone Field + Console Mode OTP -->
+                <div class="auth-field" id="phoneFieldGroup" {% if contact_method != 'phone' %}style="display: none;"{% endif %}>
+                    <div class="auth-label-row">
+                        <label for="id_phone">Mobile Phone Number</label>
+                        <span class="otp-verified-badge" id="phoneVerifiedBadge" {% if not phone_verified %}style="display: none;"{% endif %}>✓ Verified</span>
+                    </div>
+                    <div class="auth-input-wrap has-inline-action">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <input
+                            type="tel"
+                            id="id_phone"
+                            name="phone"
+                            value="{{ phone|default:'' }}"
+                            placeholder="10-digit number or +91..."
+                            autocomplete="tel"
+                        >
+                        <button type="button" class="otp-inline-btn" id="sendPhoneOtpBtn" onclick="sendOtp('phone')">Send OTP</button>
+                    </div>
+                    <div class="otp-verify-row" id="phoneOtpRow" style="display: none;">
+                        <input type="text" id="phoneOtpCode" class="otp-code-input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP">
+                        <button type="button" class="otp-verify-btn" id="verifyPhoneOtpBtn" onclick="verifyOtp('phone')">Verify</button>
+                    </div>
+                    <div class="otp-status-msg" id="phoneOtpMsg"></div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="id_password">Password</label>
+                    <div class="auth-input-wrap">
+                        <svg class="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input
+                            type="password"
+                            id="id_password"
+                            name="password"
+                            placeholder="Create a strong password (min 6 chars)"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('id_password', this)" aria-label="Show or hide password">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    <span>Create Account</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Already have an account?</span>
+                <a href="{% url 'login' %}">Sign in</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+const SEND_OTP_URL = "{% url 'api_send_otp' %}";
+const VERIFY_OTP_URL = "{% url 'api_verify_otp' %}";
+const CSRF_TOKEN = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+let contactMethod = "{{ contact_method|default:'email'|escapejs }}";
+const timers = { email: null, phone: null };
+const lastVerifiedTarget = {
+    email: "{% if email_verified %}{{ email|escapejs }}{% endif %}",
+    phone: "{% if phone_verified %}{{ phone|escapejs }}{% endif %}",
+};
+
+function switchContactMethod(method) {
+    contactMethod = method;
+    document.getElementById('contact_method').value = method;
+    document.getElementById('regTabEmail').classList.toggle('active', method === 'email');
+    document.getElementById('regTabPhone').classList.toggle('active', method === 'phone');
+    document.getElementById('emailFieldGroup').style.display = method === 'email' ? '' : 'none';
+    document.getElementById('phoneFieldGroup').style.display = method === 'phone' ? '' : 'none';
+    document.getElementById('clientAlert').style.display = 'none';
+    document.getElementById(method === 'email' ? 'id_email' : 'id_phone').focus();
+}
+
+function cap(ch) {
+    return ch === 'email' ? 'Email' : 'Phone';
+}
+
+function getEls(ch) {
+    return {
+        input: document.getElementById(ch === 'email' ? 'id_email' : 'id_phone'),
+        sendBtn: document.getElementById(`send${cap(ch)}OtpBtn`),
+        row: document.getElementById(`${ch}OtpRow`),
+        code: document.getElementById(`${ch}OtpCode`),
+        verifyBtn: document.getElementById(`verify${cap(ch)}OtpBtn`),
+        msg: document.getElementById(`${ch}OtpMsg`),
+        badge: document.getElementById(`${ch}VerifiedBadge`),
+        token: document.getElementById(`${ch}_otp_token`),
+    };
+}
+
+function setMsg(ch, text, kind) {
+    const { msg } = getEls(ch);
+    msg.textContent = text || '';
+    msg.className = 'otp-status-msg' + (kind ? ` otp-msg-${kind}` : '');
+}
+
+function startCooldown(ch, seconds) {
+    const { sendBtn } = getEls(ch);
+    if (timers[ch]) clearInterval(timers[ch]);
+    let remaining = seconds;
+    sendBtn.disabled = true;
+    sendBtn.textContent = `Resend (${remaining}s)`;
+    timers[ch] = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            clearInterval(timers[ch]);
+            timers[ch] = null;
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Resend OTP';
+        } else {
+            sendBtn.textContent = `Resend (${remaining}s)`;
+        }
+    }, 1000);
+}
+
+// Reset verification if user edits the email/phone input
+['email', 'phone'].forEach((ch) => {
+    const { input, badge, token, row, code } = getEls(ch);
+    input.addEventListener('input', () => {
+        if (token.value && input.value.trim().toLowerCase() !== lastVerifiedTarget[ch].toLowerCase()) {
+            token.value = '';
+            lastVerifiedTarget[ch] = '';
+            badge.style.display = 'none';
+            row.style.display = 'none';
+            code.value = '';
+            setMsg(ch, 'Contact changed — please verify with a new OTP.', 'error');
+        }
+    });
+});
+
+async function sendOtp(ch) {
+    const { input, sendBtn, row, code, badge, token } = getEls(ch);
+    const target = input.value.trim();
+    if (!target) {
+        setMsg(ch, `Please enter your ${ch === 'email' ? 'email address' : 'mobile phone number'}.`, 'error');
+        input.focus();
+        return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+    setMsg(ch, '', '');
+
+    try {
+        const resp = await fetch(SEND_OTP_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN,
+            },
+            body: JSON.stringify({ purpose: 'register', channel: ch, target }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+            setMsg(ch, data.error || 'Could not send OTP.', 'error');
+            if (data.cooldown) {
+                startCooldown(ch, data.cooldown);
+            } else {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send OTP';
+            }
+            return;
+        }
+        input.value = data.target || target;
+        token.value = '';
+        badge.style.display = 'none';
+        row.style.display = 'flex';
+        code.value = '';
+        code.focus();
+        setMsg(ch, data.message || 'OTP sent!', 'success');
+        startCooldown(ch, data.cooldown || 60);
+    } catch (err) {
+        setMsg(ch, 'Network error while sending OTP. Please try again.', 'error');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send OTP';
+    }
+}
+
+async function verifyOtp(ch) {
+    const { input, code, verifyBtn, row, badge, token, sendBtn } = getEls(ch);
+    const target = input.value.trim();
+    const otpCode = code.value.trim();
+
+    if (!/^\d{6}$/.test(otpCode)) {
+        setMsg(ch, 'Please enter the 6-digit OTP code.', 'error');
+        code.focus();
+        return;
+    }
+
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = 'Checking...';
+
+    try {
+        const resp = await fetch(VERIFY_OTP_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN,
+            },
+            body: JSON.stringify({ purpose: 'register', channel: ch, target, code: otpCode }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+            setMsg(ch, data.error || 'Invalid OTP code.', 'error');
+            return;
+        }
+        token.value = data.token;
+        lastVerifiedTarget[ch] = data.target || target;
+        input.value = data.target || target;
+        badge.style.display = 'inline-flex';
+        row.style.display = 'none';
+        setMsg(ch, data.message || 'Verified!', 'success');
+        if (timers[ch]) {
+            clearInterval(timers[ch]);
+            timers[ch] = null;
+        }
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Verified';
+    } catch (err) {
+        setMsg(ch, 'Network error while verifying OTP.', 'error');
+    } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Verify';
+    }
+}
+
+document.getElementById('registerForm').addEventListener('submit', (e) => {
+    const alertBox = document.getElementById('clientAlert');
+    const username = document.getElementById('id_username').value.trim();
+    const password = document.getElementById('id_password').value;
+
+    const showErr = (text) => {
+        e.preventDefault();
+        alertBox.textContent = text;
+        alertBox.style.display = 'block';
+    };
+
+    alertBox.style.display = 'none';
+    if (!username) return showErr('Please choose a username.');
+
+    if (contactMethod === 'email') {
+        const email = document.getElementById('id_email').value.trim();
+        const emailToken = document.getElementById('email_otp_token').value.trim();
+        if (!email) return showErr('Please enter your email address.');
+        if (!emailToken) return showErr('Please click "Send OTP" and verify your email address.');
+    } else {
+        const phone = document.getElementById('id_phone').value.trim();
+        const phoneToken = document.getElementById('phone_otp_token').value.trim();
+        if (!phone) return showErr('Please enter your mobile phone number.');
+        if (!phoneToken) return showErr('Please click "Send OTP" and verify your mobile phone number.');
+    }
+
+    if (password.length < 6) return showErr('Password must be at least 6 characters long.');
+});
+
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+    } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+from django.contrib import admin
+from .models import (
+    Message,
+    MessageReaction,
+    MessageDeletion,
+    MessageEditHistory,
+    GroupMessageEditHistory,
+    MessageBookmark,
+    ScheduledMessage,
+    MessageDraft,
+    ChatPreference,
+    UserAppearance,
+    ChatBackup,
+    UserStatus,
+    UserProfile,
+    BlockedUser,
+    ChatGroup,
+    GroupMembership,
+    GroupMessage,
+    GroupMessageReaction,
+    GroupJoinRequest,
+    GroupPoll,
+    GroupPollOption,
+    GroupPollVote,
+    GroupEvent,
+    GroupEventRSVP,
+    GroupActivityLog,
+)
+
+admin.site.register(Message)
+admin.site.register(MessageReaction)
+admin.site.register(MessageDeletion)
+admin.site.register(MessageEditHistory)
+admin.site.register(GroupMessageEditHistory)
+admin.site.register(MessageBookmark)
+admin.site.register(ScheduledMessage)
+admin.site.register(MessageDraft)
+admin.site.register(ChatPreference)
+admin.site.register(UserAppearance)
+admin.site.register(ChatBackup)
+admin.site.register(UserStatus)
+admin.site.register(UserProfile)
+admin.site.register(BlockedUser)
+admin.site.register(ChatGroup)
+admin.site.register(GroupMembership)
+admin.site.register(GroupMessage)
+admin.site.register(GroupMessageReaction)
+admin.site.register(GroupJoinRequest)
+admin.site.register(GroupPoll)
+admin.site.register(GroupPollOption)
+admin.site.register(GroupPollVote)
+admin.site.register(GroupEvent)
+admin.site.register(GroupEventRSVP)
+admin.site.register(GroupActivityLog)

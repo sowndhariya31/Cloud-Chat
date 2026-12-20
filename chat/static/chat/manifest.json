@@ -1,0 +1,18 @@
+{
+  "name": "LinkChat",
+  "short_name": "LinkChat",
+  "description": "Real-time private and group messaging across Android, iOS, Mac, and Windows.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/static/chat/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

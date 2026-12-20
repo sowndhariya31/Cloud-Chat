@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile — LinkChat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LinkChat">
+    {% load static %}
+    <link rel="manifest" href="{% static 'chat/manifest.json' %}?v=1">
+    <link rel="icon" type="image/svg+xml" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="apple-touch-icon" href="{% static 'chat/favicon.svg' %}?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chat/style.css' %}?v=8">
+</head>
+<body>
+
+<div class="chat-header">
+    <div class="header-left-group">
+        <a href="{% url 'home' %}" class="app-brand" aria-label="LinkChat Home">
+            <span class="app-brand-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </span>
+            <span class="app-brand-text">LinkChat</span>
+        </a>
+        <span class="header-divider" aria-hidden="true"></span>
+        <h3>My Profile — {{ request.user.username }}</h3>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'home' %}" class="header-link-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>Back to Chat</span>
+        </a>
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="header-logout-btn">Logout</button>
+        </form>
+    </div>
+</div>
+
+<div class="profile-card">
+    <div class="profile-avatar-wrap">
+        {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}" class="profile-avatar-lg">
+        {% else %}
+            <div class="avatar-placeholder avatar-lg">{{ request.user.username|slice:":1"|upper }}</div>
+        {% endif %}
+    </div>
+
+    <h2>{{ request.user.username }}</h2>
+    {% if profile.status_message %}
+        <p style="color:#2563eb;font-size:13px;margin-top:4px;">💬 {{ profile.status_message }}</p>
+    {% endif %}
+
+    {% if error %}
+        <div class="alert-box alert-error">{{ error }}</div>
+    {% endif %}
+    {% if success %}
+        <div class="alert-box alert-success">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save">
+
+        <label for="username-input">Username</label>
+        <input type="text" id="username-input" name="username" value="{{ request.user.username }}" maxlength="150" required>
+
+        <label for="status-input">Status Message</label>
+        <input type="text" id="status-input" name="status_message" value="{{ profile.status_message }}" maxlength="120" placeholder="e.g. Available, Busy, At work...">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button type="button" class="tool-btn" onclick="document.getElementById('status-input').value='Available'">Available</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('status-input').value='Busy'">Busy</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('status-input').value='At work'">At work</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('status-input').value='In a meeting'">In a meeting</button>
+            <button type="button" class="tool-btn" onclick="document.getElementById('status-input').value='Away'">Away</button>
+        </div>
+
+        <label for="avatar-input">Profile Picture (JPG, PNG, GIF, WEBP — max 5 MB)</label>
+        <input type="file" id="avatar-input" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp">
+
+        <label for="bio-input">About / Bio</label>
+        <textarea id="bio-input" name="bio" rows="3" maxlength="250" placeholder="Write a short bio...">{{ profile.bio }}</textarea>
+
+        <label style="display:flex;align-items:center;gap:8px;font-weight:normal;margin-top:4px;cursor:pointer;">
+            <input type="checkbox" name="profile_notifications" {% if profile.profile_notifications %}checked{% endif %}>
+            Notify me when another user updates their profile (photo, username, about, or status)
+        </label>
+
+        <button type="submit" class="primary-btn">Save Profile</button>
+    </form>
+
+    {% if profile.avatar %}
+        <form method="POST" style="margin-top: 12px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove_avatar">
+            <button type="submit" class="secondary-danger-btn">Remove Profile Picture</button>
+        </form>
+    {% endif %}
+</div>
+
+</body>
+</html>
