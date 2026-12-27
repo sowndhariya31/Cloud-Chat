@@ -39,7 +39,7 @@ The application is deployed on AWS EC2 with a secure HTTPS connection.
 ![Image Sharing](screenshots/aws_implemtetion.png)
 
 ### Login Page
-![Login Page](screenshots/login page.png)
+![Login Page](screenshots/login_page.png)
 
 ### Chat Interface
 ![Chat Interface](screenshots/home_page.png)
