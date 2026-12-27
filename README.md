@@ -45,7 +45,7 @@ The application is deployed on AWS EC2 with a secure HTTPS connection.
 ![Chat Interface](screenshots/home_page.png)
 
 ### Real-Time Messaging
-![Real-Time Messaging](chating_2.png)
+![Real-Time Messaging](screenshots/chating_2.png)
 
 Deployed the application on AWS EC2 using Ubuntu 24.04.
 
